@@ -2,6 +2,8 @@
 
 India AI Open, AI Engineer Build. The commerce API and MCP service simulate ordering from the official catalogue. See [architecture](ARCHITECTURE.md) and the [dataset audit](docs/DATASET_AUDIT.json).
 
+[Open Twiggy Genie](https://twiggy-genie-3y81.onrender.com/genie) · [Public MCP endpoint](https://twiggy-genie-3y81.onrender.com/mcp)
+
 ## Run on Windows
 
 Use Python 3.12 in the project directory.
@@ -89,6 +91,8 @@ Render prompts for `DATABASE_URL` and `GEMINI_API_KEY` on the first Blueprint de
 
 Startup initializes the schema and checks that the catalogue can load. The service requires PostgreSQL when a public origin is configured and uses secure browser session cookies. After Render reports a successful deploy, open `/genie` and run both smoke scripts under **Verify**, using the service's HTTPS origin as their argument. Public MCP clients connect to `<service-origin>/mcp`.
 
+The deployed service passed both smoke checks over HTTPS. MCP exposed all eight required tools and passed authentication, origin, cart repair, and replay checks. Gemini clarified the request, doubled the dish, and swapped it for a milder choice while retaining the ₹300 cap, 45-minute limit, vegetarian requirement, and peanut exclusion. Checkout blocked placement until browser approval, then placed and tracked the simulated order.
+
 ## Verify
 
 ```powershell
@@ -160,5 +164,5 @@ Run both evaluations from the project directory. The first command uses the key 
 
 - This phase adds authenticated MCP, transaction-bound checkout, browser approval, typed tool schemas and a deployment image to the commerce API.
 - The persistent constraint ledger and minimum-change basket repair work through REST and MCP. Genie uses Gemini to interpret requests and the same MCP tools to apply edits and check out.
-- Checkout and MCP run locally without provider credentials. Genie uses `GEMINI_API_KEY`. The 40 bundled intent cases have been evaluated locally. Public deployment remains pending.
+- Checkout and MCP run locally without provider credentials. Genie uses `GEMINI_API_KEY`. The 40 bundled intent cases have been evaluated locally. The public deployment runs on Render with Neon PostgreSQL.
 - Codex assisted with the implementation and test coverage for checkout, MCP, the constraint ledger, cart repair and the Genie ordering flow.
