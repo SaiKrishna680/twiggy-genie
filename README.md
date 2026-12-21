@@ -31,6 +31,8 @@ Genie streams tool progress into the chat and shows the server's live cart and a
 
 If Genie offers numbered alternatives for an unavailable dish, reply **the first one** or **option 2** to choose a listed dish. Genie checks the exact dish and quantity against the active limits and opens a checkout preview. Changes to the cart or limits invalidate the offer. Complete browser approval and say **yes** to place the simulated order.
 
+After placement, the latest simulated order's status appears in the chat and updates automatically. Refreshing the page restores the current status and resumes updates for an active order. The status remains visible after delivery or cancellation.
+
 ## Connect an MCP client
 
 POST to `/api/eval/token` with a profile to create a fresh evaluation identity. Pass the returned token as the `Authorization: Bearer <token>` header when connecting to `/mcp` with Streamable HTTP.

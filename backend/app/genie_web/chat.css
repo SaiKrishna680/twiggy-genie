@@ -33,6 +33,7 @@ button:disabled { opacity: .65; cursor: default; }
 .bubble { width: fit-content; max-width: min(100%, 42rem); margin: 0 0 .75rem; padding: .65rem .9rem; background: #f1eee2; border-radius: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.user { background: #e5f0e5; margin-left: auto; }
 .bubble strong { display: block; font-size: .78rem; margin-bottom: .2rem; }
+.order-status { background: #e5f0e5; border-left: .2rem solid #284f37; }
 .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; margin-top: 1rem; }
 details { font-size: .88rem; color: #3d5945; }
 details summary { cursor: pointer; }

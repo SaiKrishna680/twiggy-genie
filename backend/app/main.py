@@ -413,6 +413,16 @@ def genie_state(user=Depends(browser_user)):
     return JSONResponse(genie_agent.read_view(user).model_dump(mode="json"), headers=PRIVATE_HEADERS)
 
 
+@app.post("/api/genie/orders/{order_id}/events")
+async def genie_order_events(order_id: str, request: Request, user=Depends(browser_user)):
+    order = TrackedOrder.model_validate(await run_in_threadpool(c.track, user, order_id))
+    return StreamingResponse(
+        genie_agent.stream_order_status(user, request.cookies.get(BROWSER_COOKIE), order),
+        media_type="text/event-stream",
+        headers={**PRIVATE_HEADERS, "X-Accel-Buffering": "no"},
+    )
+
+
 @app.post("/api/genie/chat")
 async def genie_chat(body: ChatRequest, request: Request, user=Depends(browser_user)):
     if PUBLIC_ORIGIN:

@@ -31,6 +31,8 @@ ALTERNATIVE_CHOICES = {
     "first": 0, "first one": 0, "the first one": 0,
     "second": 1, "second one": 1, "the second one": 1,
 }
+ORDER_STATUS_INTERVAL = 2
+ORDER_STATUS_STREAM_LIMIT = 50
 LOGGER = logging.getLogger(__name__)
 
 
@@ -112,11 +114,32 @@ def view(conversation, state):
             and pending_edit.expected_ledger_version == state.ledger.version
         ),
         history=conversation.history,
+        latest_order_id=conversation.latest_order_id,
     )
 
 
 def read_view(user_id):
     return view(read_conversation(user_id), commerce.view_constraints(user_id))
+
+
+async def stream_order_status(user_id, browser_session, order):
+    previous_status = None
+    deadline = perf_counter() + ORDER_STATUS_STREAM_LIMIT
+    while True:
+        if order.status != previous_status:
+            yield f"event: order_status\ndata: {order.model_dump_json()}\n\n"
+            previous_status = order.status
+        if order.status in {"DELIVERED", "CANCELLED"} or perf_counter() >= deadline:
+            return
+        await asyncio.sleep(ORDER_STATUS_INTERVAL)
+        try:
+            if await run_in_threadpool(commerce.authenticate_browser, browser_session) != user_id:
+                return
+            order = TrackedOrder.model_validate(await run_in_threadpool(commerce.track, user_id, order.order_id))
+        except CommerceError as error:
+            if error.code in {"BROWSER_SIGN_IN_REQUIRED", "ORDER_NOT_FOUND"}:
+                return
+            raise
 
 
 def clarification(question):

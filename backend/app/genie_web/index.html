@@ -51,7 +51,10 @@
       <section class="panel conversation" aria-labelledby="chat-title">
         <h1 id="chat-title">Order with Genie</h1>
         <p id="welcome">Tell me what you'd like, your budget, and when you need it.</p>
-        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation">
+          <div id="chat-history"></div>
+          <p id="order-status" class="bubble order-status" aria-atomic="true" hidden></p>
+        </div>
         <details id="trace" hidden>
           <summary>Tool calls this turn</summary>
           <ol id="tool-calls"></ol>

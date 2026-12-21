@@ -88,6 +88,7 @@ class ChatView(BaseModel):
     approval_path: str | None = None
     change_pending: bool = False
     history: list[ChatMessage] = Field(default_factory=list)
+    latest_order_id: str | None = None
 
 
 class ChatReply(ChatView):

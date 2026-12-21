@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 import tempfile
 import unittest
@@ -499,12 +500,43 @@ class CommerceTests(unittest.TestCase):
             self.assertTrue(approved.json()["ready_to_place"], approved.text)
             ordered = self.genie_turn("yes")
             self.assertEqual(ordered["kind"], "ordered")
+            self.assertEqual(ordered["latest_order_id"], ordered["order"]["order_id"])
+            refreshed = self.client.post("/api/genie/state", headers={"Origin": "http://testserver"})
+            self.assertEqual(refreshed.json()["latest_order_id"], ordered["latest_order_id"])
             self.assertEqual(ordered["state"]["cart"]["items"], [])
             self.assertEqual(ordered["order"]["total"], swapped["state"]["cart"]["total"])
             self.assertEqual(self.genie_turn("yes")["kind"], "info")
             tracked = self.genie_turn("Where is my order?")
             self.assertEqual(tracked["order"]["order_id"], ordered["order"]["order_id"])
             self.assertEqual(fake.await_count, 5)
+
+    def test_genie_order_stream_reports_changes_and_resumes_from_current_status(self):
+        headers = self.genie_sign_in()
+        self.assertEqual(self.add(self.safe, headers=headers).status_code, 200)
+        preview = self.client.post("/api/orders/preview", headers=headers, json={}).json()
+        placed = self.client.post("/api/orders", headers=headers, json={"confirmation_id": preview["confirmation_id"]})
+        self.assertEqual(placed.status_code, 200, placed.text)
+        order_id = placed.json()["order_id"]
+        path = f"/api/genie/orders/{order_id}/events"
+        origin = {"Origin": "http://testserver"}
+
+        with patch("backend.app.genie_agent.ORDER_STATUS_INTERVAL", 0), patch.object(
+            commerce, "order_status", side_effect=["PLACED", "PLACED", "ACCEPTED", "DELIVERED", "DELIVERED"],
+        ):
+            initial = self.client.post(path, headers=origin)
+            resumed = self.client.post(path, headers=origin)
+        for response, statuses in ((initial, ["PLACED", "ACCEPTED", "DELIVERED"]), (resumed, ["DELIVERED"])):
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertTrue(response.headers["content-type"].startswith("text/event-stream"))
+            self.assertEqual(response.headers["cache-control"], "no-store")
+            events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+            self.assertEqual([event["status"] for event in events], statuses)
+            self.assertTrue(all(event["order_id"] == order_id for event in events))
+
+        self.client.cookies.clear()
+        self.assertEqual(self.client.post(path, headers=origin).status_code, 401)
+        self.genie_sign_in()
+        self.assertEqual(self.client.post(path, headers=origin).status_code, 404)
 
     def test_genie_requires_an_explicit_reply_before_relaxing_active_limits(self):
         headers = self.genie_sign_in()

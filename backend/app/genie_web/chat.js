@@ -3,15 +3,23 @@ const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "
 const account = find("#account");
 const workspace = find("#workspace");
 const messages = find("#messages");
+const history = find("#chat-history");
+const orderStatus = find("#order-status");
+const orderStatusLabels = {
+  PLACED: "Placed", ACCEPTED: "Accepted", PREPARING: "Preparing",
+  OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled",
+};
 let signingUp = false;
 let busy = false;
+let tracking = null;
 
-async function post(path, body, stream = false) {
+async function post(path, body, stream = false, signal) {
   const response = await fetch(path, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", "Accept": stream ? "text/event-stream" : "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   if (stream && response.ok) return response;
   const result = await response.json();
@@ -28,7 +36,8 @@ function signedIn(enabled) {
   workspace.hidden = !enabled;
   find("#sign-out").hidden = !enabled;
   if (!enabled) {
-    messages.replaceChildren();
+    watchOrder(null);
+    history.replaceChildren();
     find("#tool-calls").replaceChildren();
     find("#trace").hidden = true;
     find("#chat-status").textContent = "";
@@ -45,7 +54,8 @@ function messageNode(message) {
 }
 
 function render(result) {
-  messages.replaceChildren(...result.history.map(messageNode));
+  history.replaceChildren(...result.history.map(messageNode));
+  watchOrder(result.latest_order_id);
   messages.scrollTop = messages.scrollHeight;
   find("#welcome").hidden = result.history.length > 0;
   const { cart, effective } = result.state;
@@ -140,10 +150,9 @@ function showTrace(trace) {
   find("#trace").hidden = false;
 }
 
-async function readEvents(response) {
+async function readEvents(response, handleEvent) {
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
-  let received = false;
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -153,18 +162,49 @@ async function readEvents(response) {
       while ((end = buffer.indexOf("\n\n")) !== -1) {
         const [event, data] = buffer.slice(0, end).split("\n");
         buffer = buffer.slice(end + 2);
-        const payload = JSON.parse(data.slice(6));
-        if (event === "event: tool") showTrace(payload);
-        if (event === "event: reply") {
-          render(payload);
-          received = true;
-        }
-        if (event === "event: error") throw new Error(payload.message);
+        handleEvent(event.slice(7), JSON.parse(data.slice(6)));
       }
     }
-    if (!received) throw new Error("The response was interrupted. Your cart is saved.");
   } finally {
     reader.releaseLock();
+  }
+}
+
+async function followOrder(orderId, signal) {
+  const path = `/api/genie/orders/${encodeURIComponent(orderId)}/events`;
+  while (!signal.aborted) {
+    let complete = false;
+    try {
+      const response = await post(path, {}, true, signal);
+      await readEvents(response, (event, order) => {
+        if (signal.aborted || event !== "order_status" || order.order_id !== orderId) return;
+        const label = `Simulated order · ${orderStatusLabels[order.status]}`;
+        if (orderStatus.textContent !== label) {
+          const nearEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 32;
+          orderStatus.textContent = label;
+          orderStatus.hidden = false;
+          if (nearEnd) messages.scrollTop = messages.scrollHeight;
+        }
+        complete = order.status === "DELIVERED" || order.status === "CANCELLED";
+      });
+      if (complete) return;
+    } catch (error) {
+      if (signal.aborted || error.code === "BROWSER_SIGN_IN_REQUIRED" || error.code === "ORDER_NOT_FOUND") return;
+    }
+    if (!signal.aborted) await new Promise((resolve) => setTimeout(resolve, 2500));
+  }
+}
+
+function watchOrder(orderId) {
+  if ((tracking?.orderId ?? null) === (orderId ?? null)) return;
+  tracking?.controller.abort();
+  tracking = null;
+  orderStatus.hidden = true;
+  orderStatus.textContent = "";
+  if (orderId) {
+    const controller = new AbortController();
+    tracking = { orderId, controller };
+    followOrder(orderId, controller.signal);
   }
 }
 
@@ -175,10 +215,19 @@ async function send(text) {
   find("#chat-status").textContent = "Working on your order…";
   find("#tool-calls").replaceChildren();
   find("#trace").hidden = true;
-  messages.append(messageNode({ role: "user", text }));
+  history.append(messageNode({ role: "user", text }));
   messages.scrollTop = messages.scrollHeight;
   try {
-    await readEvents(await post("/api/genie/chat", { message: text }, true));
+    let received = false;
+    await readEvents(await post("/api/genie/chat", { message: text }, true), (event, payload) => {
+      if (event === "tool") showTrace(payload);
+      if (event === "reply") {
+        render(payload);
+        received = true;
+      }
+      if (event === "error") throw new Error(payload.message);
+    });
+    if (!received) throw new Error("The response was interrupted. Your cart is saved.");
     find("#chat-status").textContent = "";
   } catch (error) {
     await refresh();
