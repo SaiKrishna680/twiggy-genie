@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "raw" / "twiggy_genie_v1"
 Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
+DishCategory = Literal["dessert"]
+DESSERT_NAMES = {"chocolate brownie", "fruit custard", "gulab jamun", "peanut chikki", "rasmalai"}
 CENTRES = {
     "Bengaluru": (12.9716, 77.5946), "Mumbai": (19.076, 72.8777),
     "Delhi": (28.6139, 77.209), "Hyderabad": (17.385, 78.4867),
@@ -25,6 +27,15 @@ ALIASES = {
 def normalize_allergen(value: str) -> str:
     value = value.strip().lower().replace("-", "_")
     return ALIASES.get(value, value)
+
+
+def normalize_allergens(values: list[str]) -> list[str]:
+    known = {"peanut", "tree_nut", "dairy", "egg", "gluten", "shellfish", "soy"}
+    result = sorted({normalize_allergen(value) for value in values})
+    if set(result) - known:
+        raise ValueError("Unsupported allergen: catalogue cannot verify it")
+    return result
+
 
 class Profile(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -47,11 +58,7 @@ class Profile(BaseModel):
     @field_validator("allergens")
     @classmethod
     def allergens_valid(cls, values: list[str]) -> list[str]:
-        known = {"peanut", "tree_nut", "dairy", "egg", "gluten", "shellfish", "soy"}
-        result = sorted({normalize_allergen(x) for x in values})
-        if set(result) - known:
-            raise ValueError("Unsupported allergen: catalogue cannot verify it")
-        return result
+        return normalize_allergens(values)
 
 @lru_cache(maxsize=1)
 def catalogue():
@@ -96,14 +103,27 @@ def safe_restaurant(restaurant: dict) -> dict:
 def safe_dish(profile: Profile, dish: dict, restaurant: dict) -> dict:
     return {**dish, "eta_minutes": eta_minutes(profile, dish, restaurant)}
 
+
+def matches_category(dish, category: DishCategory | None):
+    if category is None:
+        return True
+    name = dish["name"].rsplit(" (", 1)[0].casefold()
+    return name in DESSERT_NAMES
+
+
 def search(profile: Profile, cuisine: str | None = None, dish_name: str | None = None,
            max_price: int | None = None, min_rating: float | None = None,
            max_eta: int | None = None, restaurant_name: str | None = None,
-           spice_level: int | None = None, limit: int = 15) -> list[dict]:
+           spice_level: int | None = None, limit: int = 15,
+           restaurant_id: str | None = None, dish_category: DishCategory | None = None) -> list[dict]:
     restaurants, dishes = catalogue()
     matches = {}
     for dish in dishes.values():
         r = restaurants[dish["restaurant_id"]]
+        if restaurant_id and r["id"] != restaurant_id:
+            continue
+        if not matches_category(dish, dish_category):
+            continue
         if violations(profile, dish, r):
             continue
         if cuisine and cuisine.casefold() not in r["cuisine"].casefold():

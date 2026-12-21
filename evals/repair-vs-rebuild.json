@@ -1,0 +1,1362 @@
+{
+  "seed": 20261221,
+  "timed_runs_per_variant": 3,
+  "dishes_sha256": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+  "restaurants_sha256": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+  "cases": [
+    {
+      "id": 1,
+      "city": "Bengaluru",
+      "edit": "double_quantity",
+      "before": {
+        "D0158": 1,
+        "D0452": 1
+      },
+      "request": {
+        "source_turn": "double_quantity",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "set_quantity",
+          "dish_id": "D0158",
+          "quantity": 2
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0158": 2,
+          "D0452": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D0158": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 1,
+        "units_retained": 2,
+        "price": 582,
+        "preference_penalty": 7,
+        "planner_ms": 17.499
+      },
+      "rebuild": {
+        "basket": {
+          "D0158": 2,
+          "D2724": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D0158": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 3,
+        "units_retained": 1,
+        "price": 388,
+        "preference_penalty": 6,
+        "planner_ms": 16.746
+      }
+    },
+    {
+      "id": 2,
+      "city": "Bengaluru",
+      "edit": "less_spicy",
+      "before": {
+        "D2403": 1,
+        "D0175": 1
+      },
+      "request": {
+        "source_turn": "less_spicy",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2403",
+          "less_spicy": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0175": 1,
+          "D0757": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 272,
+        "preference_penalty": 5,
+        "planner_ms": 25.041
+      },
+      "rebuild": {
+        "basket": {
+          "D0757": 1,
+          "D2724": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 216,
+        "preference_penalty": 2,
+        "planner_ms": 24.369
+      }
+    },
+    {
+      "id": 3,
+      "city": "Bengaluru",
+      "edit": "cheaper",
+      "before": {
+        "D1206": 1,
+        "D1207": 1
+      },
+      "request": {
+        "source_turn": "cheaper",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D1206",
+          "cheaper": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1207": 1,
+          "D2707": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 369,
+        "preference_penalty": 1,
+        "planner_ms": 25.915
+      },
+      "rebuild": {
+        "basket": {
+          "D2707": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 184,
+        "preference_penalty": 0,
+        "planner_ms": 24.844
+      }
+    },
+    {
+      "id": 4,
+      "city": "Bengaluru",
+      "edit": "tighten_eta",
+      "before": {
+        "D0621": 1,
+        "D0163": 1
+      },
+      "request": {
+        "source_turn": "tighten_eta",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {
+          "max_eta_minutes": 32
+        },
+        "edit": {
+          "action": "replan"
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0621": 1,
+          "D2724": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 32,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 501,
+        "preference_penalty": 1,
+        "planner_ms": 9.386
+      },
+      "rebuild": {
+        "basket": {
+          "D2724": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 32,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 184,
+        "preference_penalty": 0,
+        "planner_ms": 8.817
+      }
+    },
+    {
+      "id": 5,
+      "city": "Chennai",
+      "edit": "double_quantity",
+      "before": {
+        "D0747": 1,
+        "D1042": 1
+      },
+      "request": {
+        "source_turn": "double_quantity",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "set_quantity",
+          "dish_id": "D0747",
+          "quantity": 2
+        }
+      },
+      "repair": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 13.39
+      },
+      "rebuild": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 12.397
+      }
+    },
+    {
+      "id": 6,
+      "city": "Chennai",
+      "edit": "less_spicy",
+      "before": {
+        "D2683": 1,
+        "D2692": 1
+      },
+      "request": {
+        "source_turn": "less_spicy",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2683",
+          "less_spicy": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1481": 1,
+          "D2692": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 527,
+        "preference_penalty": 0,
+        "planner_ms": 70.549
+      },
+      "rebuild": {
+        "basket": {
+          "D1481": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 368,
+        "preference_penalty": 0,
+        "planner_ms": 68.92
+      }
+    },
+    {
+      "id": 7,
+      "city": "Chennai",
+      "edit": "cheaper",
+      "before": {
+        "D2093": 1,
+        "D2230": 1
+      },
+      "request": {
+        "source_turn": "cheaper",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2093",
+          "cheaper": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1481": 1,
+          "D2230": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 525,
+        "preference_penalty": 2,
+        "planner_ms": 34.378
+      },
+      "rebuild": {
+        "basket": {
+          "D1481": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 368,
+        "preference_penalty": 0,
+        "planner_ms": 33.351
+      }
+    },
+    {
+      "id": 8,
+      "city": "Chennai",
+      "edit": "tighten_eta",
+      "before": {
+        "D0891": 1,
+        "D2543": 1
+      },
+      "request": {
+        "source_turn": "tighten_eta",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {
+          "max_eta_minutes": 44
+        },
+        "edit": {
+          "action": "replan"
+        }
+      },
+      "repair": {
+        "basket": {
+          "D2096": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 44,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 368,
+        "preference_penalty": 0,
+        "planner_ms": 22.313
+      },
+      "rebuild": {
+        "basket": {
+          "D2096": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 44,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 368,
+        "preference_penalty": 0,
+        "planner_ms": 21.982
+      }
+    },
+    {
+      "id": 9,
+      "city": "Delhi",
+      "edit": "double_quantity",
+      "before": {
+        "D1404": 1,
+        "D1413": 1
+      },
+      "request": {
+        "source_turn": "double_quantity",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "set_quantity",
+          "dish_id": "D1404",
+          "quantity": 2
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1404": 2,
+          "D1413": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D1404": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 1,
+        "units_retained": 2,
+        "price": 878,
+        "preference_penalty": 9,
+        "planner_ms": 9.228
+      },
+      "rebuild": {
+        "basket": {
+          "D1404": 2,
+          "D1416": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D1404": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 3,
+        "units_retained": 1,
+        "price": 878,
+        "preference_penalty": 6,
+        "planner_ms": 9.121
+      }
+    },
+    {
+      "id": 10,
+      "city": "Delhi",
+      "edit": "less_spicy",
+      "before": {
+        "D2619": 1,
+        "D2165": 1
+      },
+      "request": {
+        "source_turn": "less_spicy",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2619",
+          "less_spicy": true
+        }
+      },
+      "repair": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 4.991
+      },
+      "rebuild": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 4.893
+      }
+    },
+    {
+      "id": 11,
+      "city": "Delhi",
+      "edit": "cheaper",
+      "before": {
+        "D0208": 1,
+        "D2772": 1
+      },
+      "request": {
+        "source_turn": "cheaper",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D0208",
+          "cheaper": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1416": 1,
+          "D2772": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 464,
+        "preference_penalty": 3,
+        "planner_ms": 13.193
+      },
+      "rebuild": {
+        "basket": {
+          "D1416": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 676,
+        "preference_penalty": 0,
+        "planner_ms": 12.855
+      }
+    },
+    {
+      "id": 12,
+      "city": "Delhi",
+      "edit": "tighten_eta",
+      "before": {
+        "D2156": 1,
+        "D2619": 1
+      },
+      "request": {
+        "source_turn": "tighten_eta",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {
+          "max_eta_minutes": 46
+        },
+        "edit": {
+          "action": "replan"
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1416": 1,
+          "D2156": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 46,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 489,
+        "preference_penalty": 2,
+        "planner_ms": 9.931
+      },
+      "rebuild": {
+        "basket": {
+          "D1416": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 46,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 676,
+        "preference_penalty": 0,
+        "planner_ms": 9.056
+      }
+    },
+    {
+      "id": 13,
+      "city": "Hyderabad",
+      "edit": "double_quantity",
+      "before": {
+        "D0998": 1,
+        "D0828": 1
+      },
+      "request": {
+        "source_turn": "double_quantity",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "set_quantity",
+          "dish_id": "D0998",
+          "quantity": 2
+        }
+      },
+      "repair": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 10.494
+      },
+      "rebuild": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 10.088
+      }
+    },
+    {
+      "id": 14,
+      "city": "Hyderabad",
+      "edit": "less_spicy",
+      "before": {
+        "D2039": 1,
+        "D2926": 1
+      },
+      "request": {
+        "source_turn": "less_spicy",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2039",
+          "less_spicy": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0839": 1,
+          "D2926": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 522,
+        "preference_penalty": 4,
+        "planner_ms": 18.871
+      },
+      "rebuild": {
+        "basket": {
+          "D0839": 1,
+          "D2498": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 412,
+        "preference_penalty": 3,
+        "planner_ms": 18.329
+      }
+    },
+    {
+      "id": 15,
+      "city": "Hyderabad",
+      "edit": "cheaper",
+      "before": {
+        "D0236": 1,
+        "D0826": 1
+      },
+      "request": {
+        "source_turn": "cheaper",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D0236",
+          "cheaper": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0084": 1,
+          "D0826": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 505,
+        "preference_penalty": 1,
+        "planner_ms": 32.924
+      },
+      "rebuild": {
+        "basket": {
+          "D0084": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 456,
+        "preference_penalty": 0,
+        "planner_ms": 32.082
+      }
+    },
+    {
+      "id": 16,
+      "city": "Hyderabad",
+      "edit": "tighten_eta",
+      "before": {
+        "D1449": 1,
+        "D0828": 1
+      },
+      "request": {
+        "source_turn": "tighten_eta",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {
+          "max_eta_minutes": 28
+        },
+        "edit": {
+          "action": "replan"
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0828": 1,
+          "D2484": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 28,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 459,
+        "preference_penalty": 1,
+        "planner_ms": 7.734
+      },
+      "rebuild": {
+        "basket": {
+          "D2484": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 28,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 456,
+        "preference_penalty": 0,
+        "planner_ms": 7.494
+      }
+    },
+    {
+      "id": 17,
+      "city": "Mumbai",
+      "edit": "double_quantity",
+      "before": {
+        "D2430": 1,
+        "D2144": 1
+      },
+      "request": {
+        "source_turn": "double_quantity",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "set_quantity",
+          "dish_id": "D2430",
+          "quantity": 2
+        }
+      },
+      "repair": {
+        "basket": {
+          "D2144": 1,
+          "D2430": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D2430": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 1,
+        "units_retained": 2,
+        "price": 784,
+        "preference_penalty": 5,
+        "planner_ms": 14.191
+      },
+      "rebuild": {
+        "basket": {
+          "D0195": 1,
+          "D2430": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D2430": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 3,
+        "units_retained": 1,
+        "price": 576,
+        "preference_penalty": 4,
+        "planner_ms": 13.315
+      }
+    },
+    {
+      "id": 18,
+      "city": "Mumbai",
+      "edit": "less_spicy",
+      "before": {
+        "D1540": 1,
+        "D1842": 1
+      },
+      "request": {
+        "source_turn": "less_spicy",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D1540",
+          "less_spicy": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0197": 1,
+          "D1842": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 484,
+        "preference_penalty": 4,
+        "planner_ms": 20.72
+      },
+      "rebuild": {
+        "basket": {
+          "D0195": 1,
+          "D0197": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 257,
+        "preference_penalty": 2,
+        "planner_ms": 18.519
+      }
+    },
+    {
+      "id": 19,
+      "city": "Mumbai",
+      "edit": "cheaper",
+      "before": {
+        "D2430": 1,
+        "D0333": 1
+      },
+      "request": {
+        "source_turn": "cheaper",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2430",
+          "cheaper": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0195": 1,
+          "D0333": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 387,
+        "preference_penalty": 3,
+        "planner_ms": 17.701
+      },
+      "rebuild": {
+        "basket": {
+          "D0195": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 228,
+        "preference_penalty": 0,
+        "planner_ms": 17.174
+      }
+    },
+    {
+      "id": 20,
+      "city": "Mumbai",
+      "edit": "tighten_eta",
+      "before": {
+        "D1843": 1,
+        "D2438": 1
+      },
+      "request": {
+        "source_turn": "tighten_eta",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {
+          "max_eta_minutes": 46
+        },
+        "edit": {
+          "action": "replan"
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0195": 1,
+          "D1843": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 46,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 455,
+        "preference_penalty": 1,
+        "planner_ms": 12.817
+      },
+      "rebuild": {
+        "basket": {
+          "D0195": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 46,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 228,
+        "preference_penalty": 0,
+        "planner_ms": 12.327
+      }
+    },
+    {
+      "id": 21,
+      "city": "Pune",
+      "edit": "double_quantity",
+      "before": {
+        "D1025": 1,
+        "D2672": 1
+      },
+      "request": {
+        "source_turn": "double_quantity",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "set_quantity",
+          "dish_id": "D1025",
+          "quantity": 2
+        }
+      },
+      "repair": {
+        "basket": {
+          "D1025": 2,
+          "D2525": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D1025": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 3,
+        "units_retained": 1,
+        "price": 778,
+        "preference_penalty": 0,
+        "planner_ms": 14.297
+      },
+      "rebuild": {
+        "basket": {
+          "D1025": 2,
+          "D2525": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 3,
+          "preferred_spice_level": 3,
+          "item_quantities": {
+            "D1025": 2
+          }
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 3,
+        "units_retained": 1,
+        "price": 778,
+        "preference_penalty": 0,
+        "planner_ms": 13.726
+      }
+    },
+    {
+      "id": 22,
+      "city": "Pune",
+      "edit": "less_spicy",
+      "before": {
+        "D1154": 1,
+        "D0101": 1
+      },
+      "request": {
+        "source_turn": "less_spicy",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D1154",
+          "less_spicy": true
+        }
+      },
+      "repair": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 5.095
+      },
+      "rebuild": {
+        "status": "REPAIR_INFEASIBLE",
+        "planner_ms": 5.245
+      }
+    },
+    {
+      "id": 23,
+      "city": "Pune",
+      "edit": "cheaper",
+      "before": {
+        "D2667": 1,
+        "D0123": 1
+      },
+      "request": {
+        "source_turn": "cheaper",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {},
+        "edit": {
+          "action": "replace",
+          "dish_id": "D2667",
+          "cheaper": true
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0123": 1,
+          "D2508": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 263,
+        "preference_penalty": 0,
+        "planner_ms": 42.958
+      },
+      "rebuild": {
+        "basket": {
+          "D2508": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 55,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 184,
+        "preference_penalty": 0,
+        "planner_ms": 41.752
+      }
+    },
+    {
+      "id": 24,
+      "city": "Pune",
+      "edit": "tighten_eta",
+      "before": {
+        "D1461": 1,
+        "D0723": 1
+      },
+      "request": {
+        "source_turn": "tighten_eta",
+        "expected_cart_version": 1,
+        "expected_ledger_version": 1,
+        "patch": {
+          "max_eta_minutes": 27
+        },
+        "edit": {
+          "action": "replan"
+        }
+      },
+      "repair": {
+        "basket": {
+          "D0723": 1,
+          "D1917": 1
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 27,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 2,
+        "units_retained": 1,
+        "price": 400,
+        "preference_penalty": 1,
+        "planner_ms": 8.844
+      },
+      "rebuild": {
+        "basket": {
+          "D1917": 2
+        },
+        "ledger": {
+          "excluded_allergens": [],
+          "max_total_price": 900,
+          "max_eta_minutes": 27,
+          "total_quantity": 2,
+          "preferred_spice_level": 3,
+          "item_quantities": {}
+        },
+        "status": "feasible",
+        "violations": [],
+        "units_changed": 4,
+        "units_retained": 0,
+        "price": 228,
+        "preference_penalty": 0,
+        "planner_ms": 8.357
+      }
+    }
+  ]
+}

@@ -1,4 +1,32 @@
-# Checkpoint test results
+# Test results
+
+## Genie and Gemini
+
+- The live Gemini 3.5 Flash-Lite smoke test asked one clarifying question, made a constrained cart, doubled the same item, swapped it for a less spicy item, and tracked the placed simulated order.
+- The live run verified that diet, peanut exclusion, budget, and ETA survived both edits. Placement was rejected before browser approval and succeeded after approval and a new “yes.”
+- The five Gemini calls reported 3,338 input tokens and 684 output tokens. The SDK retried one transient provider 503 and completed the run.
+- All 29 regression tests passed on SQLite and PostgreSQL 17. Genie tests cover streamed tool events, browser approval, confirming numeric-limit changes, and recovery after a missing key.
+- A separate browser run verified sign-in, streamed tool calls, live cart edits, checkout approval, placement of a ₹184 simulated order, and tracking from chat.
+- The deployment image rebuilt successfully and passed local HTTPS checkout and MCP checks against PostgreSQL.
+
+## Constraint ledger and cart repair
+
+- All 26 tests passed on Windows with SQLite and with PostgreSQL 17 in Docker.
+- Structured quantity and swap turns preserved the earlier diet, allergen exclusions, budget, ETA, and explicitly set quantities on untouched items. Infeasible edits left both versions unchanged, concurrent cart changes rejected stale repairs, and ledger-only edits invalidated earlier checkout previews.
+- The CP-SAT results matched exhaustive enumeration on six small cases, including an infeasible edit.
+- The rebuilt image passed local HTTPS checkout and the official MCP SDK smoke test. The MCP quantity edit preserved constraints from the preceding turn.
+
+## Checkout and MCP
+
+- All 16 regression tests passed on Windows with SQLite and with PostgreSQL 17 in Docker. The tests include browser-session approval, separate high-value approval, expiry, stale carts, concurrent placement, user isolation and budget enforcement.
+- The Docker image built from a clean context using the official dataset. A local HTTPS deployment with PostgreSQL passed the health check, secure cookie checks, browser approval API checks and high-value placement through MCP.
+- The official MCP Python SDK exercised all eight required tools and the cart edit tool over Streamable HTTP, validated their output schemas, and checked authentication, origin handling and confirmation replay.
+- MCP Inspector 2.19.0 listed all nine tools and called `view_cart` with a fresh evaluation token over Streamable HTTP.
+- A browser walkthrough verified sign-in, cart review and both approval actions for a simulated ₹2,052 order.
+- Public cloud verification and the official natural-language intent evaluations remain pending.
+
+## Original checkpoint
+
 Executed 21 December 2026 in Python 3.12.16 on Linux.
 - Local API unit/integration suite: 10 tests passed (authentication, catalogue, allergy/diet, closed restaurant, budget rollback, confirmation required, replay/isolation, stale cart and high-value threshold).
 - Real MCP Python SDK Streamable HTTP smoke test passed: initialize, list tools, authenticated search, add, preview, place, replay rejection, track.

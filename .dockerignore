@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!backend/
+!backend/**
+backend/**/__pycache__/
+!scripts/
+!scripts/download_dataset.py

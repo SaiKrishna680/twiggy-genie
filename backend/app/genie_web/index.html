@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie</title>
+  <link rel="stylesheet" href="/genie/chat.css">
+  <script src="/genie/chat.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/genie">Twiggy Genie</a>
+    <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+  </header>
+  <main>
+    <section id="account" class="panel account" aria-labelledby="account-title">
+      <h1 id="account-title">Sign in to order</h1>
+      <form id="account-form">
+        <label>Email <input id="email" type="email" autocomplete="username" required></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+        <fieldset id="profile" hidden disabled>
+          <legend>Delivery preferences</legend>
+          <label>City
+            <select id="city">
+              <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+              <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+            </select>
+          </label>
+          <label>Diet
+            <select id="diet">
+              <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option><option value="nonveg">No diet restriction</option>
+            </select>
+          </label>
+          <label>Allergens
+            <input id="allergens" type="text" placeholder="e.g. peanut, dairy" maxlength="180">
+          </label>
+          <label>Default budget in rupees
+            <input id="budget" type="number" min="1" max="100000" step="1" value="500" required>
+          </label>
+          <label>Delivery address <input id="address" type="text" maxlength="300" autocomplete="street-address"></label>
+        </fieldset>
+        <p id="account-status" role="status" class="status"></p>
+        <div class="actions">
+          <button id="account-submit" type="submit">Sign in</button>
+          <button id="account-mode" class="quiet" type="button">Create account</button>
+        </div>
+      </form>
+    </section>
+    <div id="workspace" class="workspace" hidden>
+      <section class="panel conversation" aria-labelledby="chat-title">
+        <h1 id="chat-title">Order with Genie</h1>
+        <p id="welcome">Tell me what you'd like, your budget, and when you need it.</p>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+        <details id="trace" hidden>
+          <summary>Tool calls this turn</summary>
+          <ol id="tool-calls"></ol>
+        </details>
+        <form id="chat-form" class="composer">
+          <label class="sr-only" for="message">Message Genie</label>
+          <input id="message" type="text" maxlength="700" autocomplete="off" required placeholder="One spicy meal under ₹300">
+          <button id="send" type="submit">Send</button>
+        </form>
+        <p id="chat-status" role="status" class="status"></p>
+      </section>
+      <aside class="panel cart" aria-labelledby="cart-title">
+        <h2 id="cart-title">Your cart</h2>
+        <p id="empty-cart">Your cart is empty.</p>
+        <ul id="cart-items"></ul>
+        <dl id="cart-total" hidden>
+          <div><dt>Total</dt><dd id="total"></dd></div>
+          <div><dt>Estimated delivery</dt><dd id="eta"></dd></div>
+        </dl>
+        <p id="limits" class="limits"></p>
+        <div class="actions checkout-actions">
+          <a id="review" class="button" href="/checkout" target="_blank" rel="noopener" hidden>Review and approve</a>
+          <button id="confirm" type="button" class="quiet" hidden>Place simulated order</button>
+          <button id="confirm-change" type="button" class="quiet" hidden>Confirm limit change</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
