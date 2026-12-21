@@ -1,5 +1,20 @@
 # Test results
 
+## Live MCP Inspector on Render
+
+Verified 21 December 2026 using MCP Inspector CLI 2.19.0 over Streamable HTTP at [the public `/mcp` endpoint](https://twiggy-genie-3y81.onrender.com/mcp). The run used a fresh Bengaluru evaluation profile with a ₹500 budget, a vegetarian diet, and peanut exclusion. [Judge instructions](../README.md#connect-an-mcp-client)
+
+| Check | Live result |
+| --- | --- |
+| `tools/list` | 12 tools listed. All eight required tools published input and output schemas. |
+| `search_restaurants`, `get_menu` | The search returned a matching dish under the ₹150 filter. The eligible menu contained the same dish, and the search response omitted restaurant descriptions. |
+| `add_to_cart`, `view_cart`, `preview_order` | The saved cart matched the tool response. Adding a second serving updated the quantity. The fresh preview matched the edited cart total. |
+| `place_order` | The earlier preview returned `STALE_CONFIRMATION` after the cart edit. The fresh confirmation placed a simulated order at the previewed total and emptied the cart. |
+| `cancel_order`, `track_order` | The order was cancelled and tracking returned `CANCELLED`. |
+| Checkout replay | After adding a dish to the next cart, replaying the consumed confirmation returned `INVALID_CONFIRMATION`. The new cart stayed intact and the original order remained cancelled. |
+
+All tested tool responses validated against their published output schemas. The first attempt stopped on an Inspector connection timeout. The completed run retried two connection timeouts without a deployment change.
+
 ## Genie and Gemini
 
 - The live Gemini 3.5 Flash-Lite smoke test asked one clarifying question, made a constrained cart, doubled the same item, swapped it for a less spicy item, and tracked the placed simulated order.
@@ -21,9 +36,9 @@
 - All 16 regression tests passed on Windows with SQLite and with PostgreSQL 17 in Docker. The tests include browser-session approval, separate high-value approval, expiry, stale carts, concurrent placement, user isolation and budget enforcement.
 - The Docker image built from a clean context using the official dataset. A local HTTPS deployment with PostgreSQL passed the health check, secure cookie checks, browser approval API checks and high-value placement through MCP.
 - The official MCP Python SDK exercised all eight required tools and the cart edit tool over Streamable HTTP, validated their output schemas, and checked authentication, origin handling and confirmation replay.
-- MCP Inspector 2.19.0 listed all nine tools and called `view_cart` with a fresh evaluation token over Streamable HTTP.
+- At this earlier local checkpoint, MCP Inspector 2.19.0 listed nine tools and called `view_cart` with a fresh evaluation token over Streamable HTTP.
 - A browser walkthrough verified sign-in, cart review and both approval actions for a simulated ₹2,052 order.
-- Public cloud verification and the official natural-language intent evaluations remain pending.
+- The subsequent public check is recorded above. The [README](../README.md#competition-evaluation-results) records the organizer-intent evaluations.
 
 ## Original checkpoint
 

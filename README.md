@@ -8,7 +8,7 @@ India AI Open, AI Engineer Build. The commerce API and MCP service simulate orde
 
 Open the live Genie link in a fresh browser session and select **Create account**. Use a unique test email and a password for this account. Select Bengaluru, vegetarian, and a peanut allergy to try the example below. The form accepts a fictional delivery address. The app creates its own test accounts without email verification.
 
-For an MCP test identity, use `POST /api/eval/token` on the same service. The command in [Connect an MCP client](#connect-an-mcp-client) targets the live deployment. The resulting bearer token is for MCP calls. Browser checkout approval uses the account created in Genie.
+For an MCP test identity, use `POST /api/eval/token` on the same service. [Connect an MCP client](#connect-an-mcp-client) shows how to create a bearer token and run MCP Inspector against Render. Browser checkout approval uses the account created in Genie.
 
 ## Run on Windows
 
@@ -36,13 +36,22 @@ POST to `/api/eval/token` with a profile to create a fresh evaluation identity. 
 ```powershell
 $base = "https://twiggy-genie-3y81.onrender.com"
 $profile = @{diet="veg"; allergens=@("peanut"); city="Bengaluru"; budget=500} | ConvertTo-Json
-$token = (Invoke-RestMethod -Uri "$base/api/eval/token" -Method Post -ContentType "application/json" -Body $profile).token
-Invoke-RestMethod -Uri "$base/api/cart" -Headers @{Authorization="Bearer $token"}
+$token = (Invoke-RestMethod -Uri "$base/api/eval/token" -Method Post -ContentType "application/json" -Body $profile -TimeoutSec 90).token
+npx.cmd --yes @modelcontextprotocol/inspector@2.19.0 --cli "$base/mcp" --transport http --connect-timeout 35000 --method tools/list --header "Authorization: Bearer $token"
 ```
+
+To call a tool in Inspector, replace `--method tools/list` with `--method tools/call --tool-name search_restaurants --tool-arg max_price=150`. Use `--tool-arg name=value` for each argument needed by the listed schema. Use a current Node.js release supported by [MCP Inspector](https://github.com/modelcontextprotocol/inspector), such as Node 26.13.0. On macOS or Linux, run `npx` in place of `npx.cmd`.
+
+1. Call `search_restaurants` and choose a matching dish. Pass the restaurant's ID to `get_menu` as `restaurant_id` and confirm the dish is on the menu.
+2. Pass the dish ID to `add_to_cart` as `dish_id`, check it with `view_cart`, and call `preview_order`. Keep the `confirmation_id` from the preview.
+3. Approve the preview before calling `place_order` with `confirmation_id`. Use the returned `order_id` with `track_order` and `cancel_order`. Cancel promptly while the simulated order is still `PLACED` or `ACCEPTED`, then confirm `track_order` reports `CANCELLED`.
+4. Add the dish to the next cart and retry `place_order` with the used confirmation ID. Expect `INVALID_CONFIRMATION` and check that `view_cart` still shows the new basket. To check stale checkout separately, edit a cart after previewing it and try placing with that earlier ID. Expect `STALE_CONFIRMATION`.
 
 For a local server, replace `$base` with `http://127.0.0.1:8000`. An application user can create an account with `POST /api/auth/signup` and obtain a bearer token at signup or via `POST /api/auth/login`. The signup body contains `email`, `password`, and `profile` using the same profile fields. Use a signed-up account to test browser approval. The temporary evaluation identity has a bearer token and no browser login.
 
 The eight required tools keep their competition names and return structured, typed results. `update_cart_item` sets a quantity or removes a dish when set to zero, subject to the active constraints. After a cart or ledger edit, call `preview_order` to get a fresh confirmation ID.
+
+MCP Inspector 2.19.0 verified all eight required tools on the public endpoint. Changing the cart made the old preview stale, and replaying a consumed confirmation left the new cart intact. [Live Inspector results](docs/TEST_RESULTS.md#live-mcp-inspector-on-render)
 
 ## Edit a constrained basket
 
