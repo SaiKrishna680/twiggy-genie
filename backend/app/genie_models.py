@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 
 from .catalogue import DishCategory, Diet
 from .constraints import Budget, DeliveryMinutes, SpiceLevel
-from .contracts import CartConstraints, OrderAvailability, PlacedOrder, RepairRequest, TrackedOrder
+from .contracts import CartConstraints, OrderAvailability, OrderOption, PlacedOrder, RepairRequest, TrackedOrder
 
 
 TurnText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=700)]
@@ -70,10 +70,16 @@ class PendingCheckout(BaseModel):
     expires_at: float
 
 
+class PendingAlternatives(BaseModel):
+    request: RepairRequest
+    options: list[OrderOption]
+
+
 class Conversation(BaseModel):
     history: list[ChatMessage] = Field(default_factory=list)
     checkout: PendingCheckout | None = None
     pending_edit: RepairRequest | None = None
+    pending_alternatives: PendingAlternatives | None = None
     latest_order_id: str | None = None
 
 

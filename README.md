@@ -29,6 +29,8 @@ Open `http://127.0.0.1:8000/genie` and create a test account. Ask for a spicy ve
 
 Genie streams tool progress into the chat and shows the server's live cart and active limits. Gemini returns structured intent. The controller calls the MCP tools and handles confirmations. An increase to an existing request budget or ETA limit needs a separate **confirm change** reply.
 
+If Genie offers numbered alternatives for an unavailable dish, reply **the first one** or **option 2** to choose a listed dish. Genie checks the exact dish and quantity against the active limits and opens a checkout preview. Changes to the cart or limits invalidate the offer. Complete browser approval and say **yes** to place the simulated order.
+
 ## Connect an MCP client
 
 POST to `/api/eval/token` with a profile to create a fresh evaluation identity. Pass the returned token as the `Authorization: Bearer <token>` header when connecting to `/mcp` with Streamable HTTP.

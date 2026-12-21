@@ -71,6 +71,7 @@ class Replan(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal["replan"] = "replan"
     dish_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)] | None = None
+    dish_id: CatalogueId | None = None
 
 
 class SetQuantity(BaseModel):

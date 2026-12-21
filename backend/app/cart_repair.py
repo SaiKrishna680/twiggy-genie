@@ -109,6 +109,13 @@ def candidates_for(profile, constraints, restaurants, dishes):
     ]
 
 
+def matches_replan_dish(edit, dish):
+    return (
+        (not edit.dish_id or dish["id"] == edit.dish_id)
+        and (not edit.dish_name or edit.dish_name.casefold() in dish["name"].casefold())
+    )
+
+
 def plan_repair(profile, ledger, current, request, *, minimize_changes=True):
     edit = request.edit
     patch = request.patch
@@ -137,9 +144,8 @@ def plan_repair(profile, ledger, current, request, *, minimize_changes=True):
         return next_ledger, {}
 
     candidates = candidates_for(effective, constraints, restaurants, dishes)
-    if isinstance(edit, Replan) and edit.dish_name:
-        name = edit.dish_name.casefold()
-        candidates = [candidate for candidate in candidates if name in dishes[candidate.dish_id]["name"].casefold()]
+    if isinstance(edit, Replan):
+        candidates = [candidate for candidate in candidates if matches_replan_dish(edit, dishes[candidate.dish_id])]
     fixed = dict(constraints.item_quantities)
     if isinstance(edit, SetQuantity):
         fixed[target] = edit.quantity
@@ -173,8 +179,11 @@ def order_availability(profile, ledger, request):
     constraints = merge_turn(ledger, profile, request.patch, request.source_turn).requested
     effective = effective_profile(profile, constraints)
     restaurants, dishes = catalogue()
-    name = request.edit.dish_name if isinstance(request.edit, Replan) else None
-    requested = name or constraints.dish_category or "this meal"
+    edit = request.edit
+    name = edit.dish_name if isinstance(edit, Replan) else None
+    dish_id = edit.dish_id if isinstance(edit, Replan) else None
+    exact_dish = dishes.get(dish_id)
+    requested = name or (exact_dish["name"] if exact_dish else dish_id) or constraints.dish_category or "this meal"
     quantity = constraints.total_quantity or 1
     city_menu = [
         dish for dish in dishes.values()
@@ -182,7 +191,7 @@ def order_availability(profile, ledger, request):
         and (not constraints.restaurant_id or dish["restaurant_id"] == constraints.restaurant_id)
         and matches_category(dish, constraints.dish_category)
     ]
-    named = [dish for dish in city_menu if not name or name.casefold() in dish["name"].casefold()]
+    named = [dish for dish in city_menu if not isinstance(edit, Replan) or matches_replan_dish(edit, dish)]
     eligible = [
         dish for dish in city_menu
         if not dish_violations(effective, constraints, dish, restaurants[dish["restaurant_id"]])

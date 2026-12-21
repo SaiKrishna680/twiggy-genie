@@ -584,5 +584,77 @@ class CommerceTests(unittest.TestCase):
         self.assertEqual(reply["state"]["cart"]["items"], [])
         self.assertIsNone(reply["approval_path"])
 
+    def test_selecting_first_alternative_preserves_limits_and_requires_approval(self):
+        self.profile = {"diet": "nonveg", "allergens": ["tree_nut"], "city": "Bengaluru"}
+        headers = self.genie_sign_in()
+        earlier = self.repair("earlier-limits", headers=headers, patch={
+            "diet": "veg", "max_total_price": 300, "max_eta_minutes": 45,
+        })
+        self.assertEqual(earlier.status_code, 200, earlier.text)
+        intent = Interpretation(intent=GenieIntent(
+            action="plan", dish_name="saffron puri", quantity=2, excluded_allergens=["peanut"],
+        ))
+        with patch("backend.app.gemini.interpret", AsyncMock(return_value=intent)) as interpret:
+            offer = self.genie_turn("Two saffron puris, no peanuts")
+            first = offer["availability"]["alternatives"][0]
+            self.assertIn(f"1. 2 × {first['name']}", offer["message"])
+            self.assertEqual(offer["state"]["cart"]["items"], [])
+            self.assertIsNone(offer["approval_path"])
+            self.assertEqual(self.genie_turn("option 99")["kind"], "clarify")
+            self.assertEqual(self.genie_turn("yes")["kind"], "clarify")
+
+            selected = self.genie_turn("The first one.")
+            self.assertEqual(selected["kind"], "preview", selected)
+            self.assertIsNone(selected["order"])
+            state = selected["state"]
+            self.assertEqual([(item["dish_id"], item["quantity"]) for item in state["cart"]["items"]], [
+                (first["dish_id"], first["quantity"]),
+            ])
+            self.assertEqual(state["cart"]["total"], first["total"])
+            self.assertLessEqual(state["cart"]["eta_minutes"], 45)
+            self.assertEqual(state["effective"]["max_total_price"], 300)
+            self.assertEqual(state["effective"]["max_eta_minutes"], 45)
+            self.assertEqual(state["effective"]["diet"], "veg")
+            self.assertEqual(state["effective"]["excluded_allergens"], ["peanut", "tree_nut"])
+            for key in ("diet", "max_total_price", "max_eta_minutes"):
+                self.assertEqual(state["ledger"]["sources"][key], "earlier-limits")
+
+            blocked = self.genie_turn("yes")
+            self.assertIsNone(blocked["order"])
+            self.assertIn("browser approval", blocked["message"])
+            self.assertEqual(blocked["state"], state)
+            confirmation = selected["approval_path"].split("#")[1]
+            approved = self.checkout("approve", {"confirmation_id": confirmation, "step": "approve_cart"})
+            self.assertTrue(approved.json()["ready_to_place"], approved.text)
+            order = self.genie_turn("yes")
+            self.assertEqual(order["kind"], "ordered")
+            self.assertEqual(order["order"]["items"], state["cart"]["items"])
+            interpret.assert_awaited_once()
+
+    def test_alternative_selection_rejects_changed_limits_and_unavailable_dish(self):
+        intent = Interpretation(intent=GenieIntent(
+            action="plan", dish_name="saffron puri", quantity=2, max_total_price=300, max_eta_minutes=45,
+        ))
+        for change in ("ledger", "restaurant"):
+            with self.subTest(change=change), patch("backend.app.gemini.interpret", AsyncMock(return_value=intent)):
+                headers = self.genie_sign_in()
+                offer = self.genie_turn("Two saffron puris under 300 within 45 minutes")
+                option = offer["availability"]["alternatives"][0]
+                if change == "ledger":
+                    updated = self.repair("new-limit", headers=headers, patch={"max_total_price": 200})
+                    self.assertEqual(updated.status_code, 200, updated.text)
+                    expected = self.constraint_state(headers)
+                    reply = self.genie_turn("the first one")
+                    self.assertIn("limits changed", reply["message"])
+                else:
+                    restaurant = self.r[self.d[option["dish_id"]]["restaurant_id"]]
+                    expected = self.constraint_state(headers)
+                    with patch.dict(restaurant, {"is_open": False}):
+                        reply = self.genie_turn("the first one")
+                    self.assertIn("No basket satisfies", reply["message"])
+                self.assertEqual(reply["state"], expected)
+                self.assertIsNone(reply["approval_path"])
+                self.assertIsNone(reply["order"])
+
 if __name__=="__main__":
     unittest.main()

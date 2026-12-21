@@ -17,9 +17,9 @@ from starlette.concurrency import run_in_threadpool
 
 from . import commerce, gemini
 from .constraints import ConstraintPatch
-from .contracts import CartConstraints, CartRepair, OrderAvailability, OrderPreview, PlacedOrder, RepairRequest, TrackedOrder
+from .contracts import CartConstraints, CartRepair, OrderAvailability, OrderPreview, PlacedOrder, RepairRequest, Replan, TrackedOrder
 from .errors import CommerceError
-from .genie_models import ChatMessage, ChatReply, ChatView, ModelUsage, PendingCheckout, ToolTrace
+from .genie_models import ChatMessage, ChatReply, ChatView, ModelUsage, PendingAlternatives, PendingCheckout, ToolTrace
 from .genie_sessions import claim_conversation, read_conversation, release_conversation, save_conversation
 from .meal_intent import normalize_meal
 
@@ -27,6 +27,10 @@ from .meal_intent import normalize_meal
 CONFIRM_ORDER = {"yes", "yes please", "place the order", "place order", "confirm order", "confirm my order"}
 CONFIRM_CHANGE = {"confirm change", "confirm the change"}
 DECLINE = {"no", "no thanks", "cancel checkout", "skip checkout", "don't order", "do not order"}
+ALTERNATIVE_CHOICES = {
+    "first": 0, "first one": 0, "the first one": 0,
+    "second": 1, "second one": 1, "the second one": 1,
+}
 LOGGER = logging.getLogger(__name__)
 
 
@@ -229,11 +233,11 @@ def explain_availability(availability):
     else:
         message = f"No available basket for {availability.requested} in {availability.city} meets the requested quantity and limits."
     if availability.alternatives:
-        options = " or ".join(
-            f"{option.quantity} × {option.name} at ₹{option.total:,} ({option.eta_minutes} min)"
-            for option in availability.alternatives
+        options = "\n".join(
+            f"{number}. {option.quantity} × {option.name} at ₹{option.total:,} ({option.eta_minutes} min)"
+            for number, option in enumerate(availability.alternatives, start=1)
         )
-        message += f" Options within your current limits include {options}. Tell me if you'd like one."
+        message += f"\n\nOptions within your limits:\n{options}\n\nReply with the option number or say “the first one”."
     return Outcome(message, availability=availability)
 
 
@@ -242,12 +246,34 @@ async def apply_repair(conversation, request, tools, state):
     try:
         repair = CartRepair.model_validate(await tools.call("repair_cart", arguments))
     except CommerceError as error:
-        if error.code != "REPAIR_INFEASIBLE" or request.edit.action != "replan" or state.cart.items:
+        if (
+            error.code != "REPAIR_INFEASIBLE" or not isinstance(request.edit, Replan)
+            or request.edit.dish_id or state.cart.items
+        ):
             raise
         availability = OrderAvailability.model_validate(await tools.call("explain_order_availability", arguments))
+        if availability.alternatives:
+            conversation.pending_alternatives = PendingAlternatives(request=request, options=availability.alternatives)
         return explain_availability(availability), state
     state = CartConstraints(cart=repair.cart, ledger=repair.ledger, effective=repair.effective)
     return await preview_cart(conversation, state, tools), state
+
+
+async def select_alternative(index, conversation, state, tools):
+    pending = conversation.pending_alternatives
+    if pending is None:
+        return Outcome("I don't have any current alternatives. Ask for a dish to see fresh options."), state
+    request = pending.request
+    if request.expected_cart_version != state.cart.version or request.expected_ledger_version != state.ledger.version:
+        conversation.pending_alternatives = None
+        return Outcome("Your cart or limits changed after I offered those options. Ask for fresh options."), state
+    if not 0 <= index < len(pending.options):
+        return clarification("Which of the numbered options I listed would you like?"), state
+
+    conversation.pending_alternatives = None
+    option = pending.options[index]
+    request = request.model_copy(update={"edit": Replan(action="replan", dish_id=option.dish_id)})
+    return await apply_repair(conversation, request, tools, state)
 
 
 async def place_confirmed(conversation, state, tools):
@@ -272,10 +298,21 @@ async def place_confirmed(conversation, state, tools):
 
 async def decide(message, conversation, state, tools):
     command = message.casefold().rstrip(".!?")
+    choice = ALTERNATIVE_CHOICES.get(command)
+    option_number = command.removeprefix("option ")
+    if option_number.isascii() and option_number.isdecimal() and (
+        conversation.pending_alternatives or command.startswith("option ")
+    ):
+        choice = int(option_number) - 1
+    if choice is not None:
+        return await select_alternative(choice, conversation, state, tools)
     if command in CONFIRM_ORDER:
+        if conversation.pending_alternatives:
+            return clarification("Which option should I add to the cart?"), state
         if conversation.pending_edit:
             return Outcome("There's a proposed limit change. Say “confirm change” to apply it or “no” to decline."), state
         return await place_confirmed(conversation, state, tools)
+    conversation.pending_alternatives = None
     if command in CONFIRM_CHANGE:
         request, conversation.pending_edit = conversation.pending_edit, None
         if not request:

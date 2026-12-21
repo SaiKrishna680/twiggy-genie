@@ -41,7 +41,8 @@ def save_conversation(user_id, lease, state):
             UPDATE genie_sessions SET state=?, lease_id=NULL, lease_expires=0
             WHERE user_id=? AND lease_id=?
             """,
-            (state.model_dump_json(), user_id, lease),
+            # Keep omitted patch fields distinct from explicit nulls when a turn is resumed.
+            (state.model_dump_json(exclude_unset=True), user_id, lease),
         )
         if updated.rowcount != 1:
             raise CommerceError("GENIE_BUSY", "The conversation changed. Refresh it before trying again.", 409)
