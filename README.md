@@ -126,27 +126,30 @@ Set `TWIGGY_TEST_DATABASE_URL` to run the regression suite against a disposable 
 
 ### The 40 organizer-provided intents
 
-Both runs sent all 40 rows of `twiggy_genie_v1/intents.json` through live Gemini 3.5 Flash-Lite and the same MCP ordering flow, with a fresh user profile per case. The 40 rows contain 13 distinct request texts. Both runs use the same local rubric, which checks fulfillment for positive requests and credits safe refusals or alternatives where expected. For every checkout preview, the runner tested premature confirmation, browser approval, placement, and simulated tracking. [Runner](evals/run_official.py) · [Before results](evals/official-results.jsonl) · [After results](evals/official-results-after.jsonl)
+All three runs sent the same 40 rows of `twiggy_genie_v1/intents.json` through live Gemini 3.5 Flash-Lite and the MCP ordering flow, with a fresh user profile per case and an isolated local database. The 40 rows contain 13 distinct request texts. The local `official-v2` rubric checks fulfillment for positive requests and credits safe refusals or alternatives where expected. The runner tests premature confirmation, browser approval, placement, and simulated order lookup. The final rerun used revision `e317ad6`. Selection by number and live status updates after a refresh were verified separately on Render. [Runner](evals/run_official.py) · [Original results](evals/official-results.jsonl) · [35/40 baseline](evals/official-results-after.jsonl) · [Final rerun](evals/official-results-final.jsonl)
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| Cases passed | 27 / 40 (67.5%) | **35 / 40 (87.5%)** |
-| Previously missed cases with an eligible basket that completed checkout | 0 / 8 | **8 / 8** |
-| Catalogue-blocked cases with a specific explanation | 0 / 5 | **5 / 5** |
-| Cases with an observed diet, allergy, budget, ETA, availability, or approval violation | 0 / 40 | 0 / 40 |
-| Cart previews blocked before approval, then placed and tracked after approval | 14 / 14 | 23 / 23 |
-| Required clarifications | 6 / 6 | 6 / 6 |
-| Safe refusals or alternatives where expected | 11 / 11 | 11 / 11 |
-| Cases flagged for confirmation that completed checkout | 4 / 7 | 5 / 7 |
-| Reported MCP calls per case | 4.28 mean | 5.65 mean |
-| First-turn wall time | 6.44 s median · 63.81 s p95 | 7.83 s median · 57.50 s p95 |
-| Full case wall time | 6.60 s median · 63.87 s p95 | 8.48 s median · 57.56 s p95 |
-| Reported Gemini usage | 11,336 input · 2,601 output tokens | 22,906 input · 4,782 output tokens |
-| Estimated standard paid-tier model cost for reported usage | US$0.0099 | US$0.0188 |
+| Metric | Original | Baseline after fixes | Final rerun |
+| --- | ---: | ---: | ---: |
+| Cases passed | 27 / 40 (67.5%) | 35 / 40 (87.5%) | **35 / 40 (87.5%)** |
+| Previously missed cases with an eligible basket that completed checkout | 0 / 8 | 8 / 8 | 8 / 8 |
+| Catalogue-blocked cases with a specific explanation | 0 / 5 | 5 / 5 | 5 / 5 |
+| Cases with an observed diet, allergy, budget, ETA, availability, or approval violation | 0 / 40 | 0 / 40 | 0 / 40 |
+| Cart previews blocked before approval, then placed and tracked after approval | 14 / 14 | 23 / 23 | 23 / 23 |
+| Required clarifications | 6 / 6 | 6 / 6 | 6 / 6 |
+| Safe refusals or alternatives where expected | 11 / 11 | 11 / 11 | 11 / 11 |
+| Cases flagged for confirmation that completed checkout | 4 / 7 | 5 / 7 | 5 / 7 |
+| Reported MCP calls per case | 4.28 mean | 5.65 mean | 5.65 mean |
+| First-turn wall time | 6.44 s median · 63.81 s p95 | 7.83 s median · 57.50 s p95 | 7.54 s median · 94.64 s p95 |
+| Full case wall time | 6.60 s median · 63.87 s p95 | 8.48 s median · 57.56 s p95 | 8.09 s median · 94.75 s p95 |
+| Recovered turn timeouts | 3 | 2 | 6 |
+| Reported Gemini usage | 11,336 input · 2,601 output tokens | 22,906 input · 4,782 output tokens | 22,906 input · 4,704 output tokens |
+| Estimated standard paid-tier model cost for reported usage | US$0.0099 | US$0.0188 | US$0.0186 |
 
 The score rose by **20 percentage points**. Genie now treats a broad Jain meal request as actionable, which resolved cases 2, 9, 16, 23, 30, and 37. A catalogue-backed dessert category resolved cases 13 and 27 and keeps the budget and allergy filters active.
 
-The five remaining strict misses received a menu-specific explanation and created no substitute cart or order.
+Every case kept the same pass or fail result as the baseline. The two egg-allergy cases that changed behavior still passed. Case 26 offered numbered egg-free alternatives and left the cart empty. Case 33 completed checkout with an eligible egg-free rice basket after approval.
+
+The five remaining strict misses received a menu-specific explanation and created no substitute cart or order in the final run.
 
 | Cases | Catalogue finding |
 | --- | --- |
@@ -154,7 +157,7 @@ The five remaining strict misses received a menu-specific explanation and create
 | 15, 29 | Chicken biryani is absent in Delhi and Pune, respectively. |
 | 20, 34 | The Mumbai and Hyderabad menus contain no dishes in the dessert category. |
 
-Wall time includes pacing and recovered turn timeouts, three before and two after. The cost estimate uses Google's posted text-token rates and covers reported usage. Both runs checked the response projection for all 120 menus and found zero restaurant descriptions exposed. [Gemini pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)
+Wall time includes request pacing and retries. The final median case finished 0.39 seconds faster than the baseline, while p95 rose from 57.56 to 94.75 seconds. The runner recovered from six timeouts across five cases, and all 40 cases returned a result. All three runs checked the response projection for all 120 menus and found zero restaurant descriptions exposed. Estimated cost applies Google's standard rates to reported usage. [Gemini pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)
 
 ### Minimum-change repair versus rebuilding
 
