@@ -4,6 +4,12 @@ India AI Open, AI Engineer Build. The commerce API and MCP service simulate orde
 
 [Open Twiggy Genie](https://twiggy-genie-3y81.onrender.com/genie) · [Public MCP endpoint](https://twiggy-genie-3y81.onrender.com/mcp)
 
+## Judge access
+
+Open the live Genie link in a fresh browser session and select **Create account**. Use a unique test email and a password for this account. Select Bengaluru, vegetarian, and a peanut allergy to try the example below. The form accepts a fictional delivery address. The app creates its own test accounts without email verification.
+
+For an MCP test identity, use `POST /api/eval/token` on the same service. The command in [Connect an MCP client](#connect-an-mcp-client) targets the live deployment. The resulting bearer token is for MCP calls. Browser checkout approval uses the account created in Genie.
+
 ## Run on Windows
 
 Use Python 3.12 in the project directory.
@@ -28,13 +34,13 @@ Genie streams tool progress into the chat and shows the server's live cart and a
 POST to `/api/eval/token` with a profile to create a fresh evaluation identity. Pass the returned token as the `Authorization: Bearer <token>` header when connecting to `/mcp` with Streamable HTTP.
 
 ```powershell
-$base = "http://127.0.0.1:8000"
+$base = "https://twiggy-genie-3y81.onrender.com"
 $profile = @{diet="veg"; allergens=@("peanut"); city="Bengaluru"; budget=500} | ConvertTo-Json
 $token = (Invoke-RestMethod -Uri "$base/api/eval/token" -Method Post -ContentType "application/json" -Body $profile).token
 Invoke-RestMethod -Uri "$base/api/cart" -Headers @{Authorization="Bearer $token"}
 ```
 
-An application user can create an account with `POST /api/auth/signup` and obtain a bearer token at signup or via `POST /api/auth/login`. The signup body contains `email`, `password`, and `profile` using the same profile fields. Use a signed-up account to test browser approval. The temporary evaluation identity has a bearer token and no browser login.
+For a local server, replace `$base` with `http://127.0.0.1:8000`. An application user can create an account with `POST /api/auth/signup` and obtain a bearer token at signup or via `POST /api/auth/login`. The signup body contains `email`, `password`, and `profile` using the same profile fields. Use a signed-up account to test browser approval. The temporary evaluation identity has a bearer token and no browser login.
 
 The eight required tools keep their competition names and return structured, typed results. `update_cart_item` sets a quantity or removes a dish when set to zero, subject to the active constraints. After a cart or ledger edit, call `preview_order` to get a fresh confirmation ID.
 
@@ -165,4 +171,12 @@ Run both evaluations from the project directory. The first command uses the key 
 - This phase adds authenticated MCP, transaction-bound checkout, browser approval, typed tool schemas and a deployment image to the commerce API.
 - The persistent constraint ledger and minimum-change basket repair work through REST and MCP. Genie uses Gemini to interpret requests and the same MCP tools to apply edits and check out.
 - Checkout and MCP run locally without provider credentials. Genie uses `GEMINI_API_KEY`. The 40 bundled intent cases have been evaluated locally. The public deployment runs on Render with Neon PostgreSQL.
-- Codex assisted with the implementation and test coverage for checkout, MCP, the constraint ledger, cart repair and the Genie ordering flow.
+
+## AI usage log
+
+| Work | AI involvement | Verification |
+| --- | --- | --- |
+| Commerce and MCP | Codex assisted with checkout, MCP integration, and regression coverage. | Unit tests and the live MCP smoke test exercised authentication, typed tool responses, approvals, and replay rejection. |
+| Constraint ledger and repair | Codex assisted with the ledger, minimum-change planner, and the comparison against rebuilding the basket. | The repair tests checked that earlier constraints and untouched quantities survive edits. The 20 paired cases measured changes against a rebuild. |
+| Genie and evaluation | Codex assisted with the Genie controller, evaluation harness, and fixes for intent gaps. Gemini interprets live chat turns and supplies structured requests to the controller. | The 40 organizer intents were run before and after the fixes. The live Gemini smoke test covered edits, checkout approval, and simulated order tracking. |
+| Deployment | Codex assisted with the Docker and Render setup and ran the hosted smoke checks. | The Docker image was tested with PostgreSQL and the public HTTPS endpoints were verified after deploy. |
