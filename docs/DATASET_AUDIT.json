@@ -1,0 +1,71 @@
+{
+  "archive_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "restaurants": {
+    "count": 120,
+    "unique_ids": 120,
+    "null_fields": 0
+  },
+  "dishes": {
+    "count": 3000,
+    "unique_ids": 3000,
+    "null_fields": 0
+  },
+  "intents": {
+    "count": 40,
+    "unique_ids": 40,
+    "null_fields": 0
+  },
+  "city_counts": {
+    "Bengaluru": 20,
+    "Mumbai": 20,
+    "Delhi": 20,
+    "Hyderabad": 20,
+    "Pune": 20,
+    "Chennai": 20
+  },
+  "closed_restaurants": 9,
+  "diet_counts": {
+    "veg": 2032,
+    "nonveg": 775,
+    "egg": 193
+  },
+  "jain_friendly": 768,
+  "spice_levels": {
+    "4": 502,
+    "1": 535,
+    "2": 648,
+    "5": 187,
+    "0": 430,
+    "3": 698
+  },
+  "allergen_tags": [
+    "dairy",
+    "egg",
+    "gluten",
+    "peanut",
+    "shellfish",
+    "soy",
+    "tree_nut"
+  ],
+  "price_range": [
+    92,
+    706
+  ],
+  "orphan_dishes": 0,
+  "distinct_intent_texts": 13,
+  "long_description_ids_manual_review": [
+    "R007",
+    "R023",
+    "R041",
+    "R058",
+    "R077",
+    "R096",
+    "R111",
+    "R118"
+  ],
+  "intent_6_named_restaurant_exists": false,
+  "csv_counts": {
+    "restaurants": 120,
+    "dishes": 3000
+  }
+}
